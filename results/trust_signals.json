@@ -1,0 +1,38 @@
+[
+ {
+  "signal": "motion_coverage_low",
+  "spearman_with_abs_tst_error": 0.205,
+  "mae_flagged_top20pct": 31.1,
+  "mae_unflagged": 17.0
+ },
+ {
+  "signal": "model_waso",
+  "spearman_with_abs_tst_error": 0.123,
+  "mae_flagged_top20pct": 16.7,
+  "mae_unflagged": 21.2
+ },
+ {
+  "signal": "expected_minus_predicted_wake",
+  "spearman_with_abs_tst_error": 0.071,
+  "mae_flagged_top20pct": 30.5,
+  "mae_unflagged": 17.2
+ },
+ {
+  "signal": "mean_uncertainty",
+  "spearman_with_abs_tst_error": -0.069,
+  "mae_flagged_top20pct": 21.3,
+  "mae_unflagged": 19.9
+ },
+ {
+  "signal": "share_borderline_epochs",
+  "spearman_with_abs_tst_error": -0.189,
+  "mae_flagged_top20pct": 23.1,
+  "mae_unflagged": 19.3
+ },
+ {
+  "signal": "model_sleep_efficiency_low",
+  "spearman_with_abs_tst_error": -0.276,
+  "mae_flagged_top20pct": 16.0,
+  "mae_unflagged": 21.4
+ }
+]

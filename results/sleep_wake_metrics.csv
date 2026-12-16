@@ -1,0 +1,8 @@
+,accuracy,kappa,wake_recall,sleep_recall,auc
+Always say 'asleep' (baseline),0.909,0.0,0.0,1.0,
+Motion only | logistic,0.917,0.476,0.501,0.958,0.829
+Motion only | boosted trees,0.922,0.481,0.474,0.966,0.885
+Motion + heart rate | logistic,0.921,0.506,0.53,0.96,0.837
+Motion + heart rate | boosted trees,0.922,0.5,0.508,0.963,0.887
+Motion + heart rate + time of night | logistic,0.925,0.519,0.526,0.965,0.835
+Motion + heart rate + time of night | boosted trees,0.927,0.537,0.547,0.965,0.917

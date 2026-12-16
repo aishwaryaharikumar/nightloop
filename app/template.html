@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nightloop</title>
+<meta name="description" content="From wrist signals to a coach-ready night: a sleep model validated against a sleep lab, a member report and a coach triage console, built on 31 real nights.">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f7f7f5; --surface:#ffffff; --surface-2:#f0f0ee; --border:#e4e4e0;
+  --ink:#191919; --ink-2:#5f5f5f; --ink-3:#8a8a8a;
+  --model:#257de0; --lab:#191919; --accent:#257de0; --accent-ink:#ffffff;
+  --warn:#b25e00; --warn-bg:#fff3e2; --crit:#c62828; --crit-bg:#fdecec; --good:#1d7a35; --good-bg:#e8f5ec;
+  --grid:#ececea;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#121212; --surface:#1b1b1b; --surface-2:#242424; --border:#303030;
+    --ink:#efefef; --ink-2:#b0b0b0; --ink-3:#8a8a8a;
+    --model:#338ced; --lab:#efefef; --accent:#338ced; --accent-ink:#0b0b0b;
+    --warn:#f2a64a; --warn-bg:#33240f; --crit:#ff8a80; --crit-bg:#3a1a1a; --good:#6fd08a; --good-bg:#15301d;
+    --grid:#2a2a2a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121212; --surface:#1b1b1b; --surface-2:#242424; --border:#303030;
+  --ink:#efefef; --ink-2:#b0b0b0; --ink-3:#8a8a8a;
+  --model:#338ced; --lab:#efefef; --accent:#338ced; --accent-ink:#0b0b0b;
+  --warn:#f2a64a; --warn-bg:#33240f; --crit:#ff8a80; --crit-bg:#3a1a1a; --good:#6fd08a; --good-bg:#15301d;
+  --grid:#2a2a2a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 16px 64px}
+header h1{font-size:28px;margin:0;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:var(--ink-2);max-width:760px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--border);margin-right:6px}
+nav{display:flex;gap:4px;margin:22px 0 18px;border-bottom:1px solid var(--border);overflow-x:auto}
+nav button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font:inherit;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1.1fr .9fr}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:820px){.g2,.g4{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.g2,.g4{grid-template-columns:1fr}}
+.muted{color:var(--ink-2)} .small{font-size:13px} .tiny{font-size:12px;color:var(--ink-3)}
+.big{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.range{color:var(--ink-2);font-size:14px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:13px}
+.chip b{display:block;font-size:16px}
+.note{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+select,.btn{font:inherit;padding:7px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+label.tog{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--ink-2);cursor:pointer}
+svg text{fill:var(--ink-2);font-size:11px}
+.hyp-wrap{position:relative;margin-top:8px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:none;white-space:nowrap;z-index:2}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);font-weight:600}
+tbody tr.click{cursor:pointer} tbody tr.click:hover{background:var(--surface-2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.flag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:6px;margin:0 4px 4px 0;background:var(--warn-bg);color:var(--warn)}
+.flag.crit{background:var(--crit-bg);color:var(--crit)}
+.p{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font-size:12px;font-weight:700;background:var(--surface-2);color:var(--ink-2)}
+.p1{background:var(--crit-bg);color:var(--crit)} .p2,.p3{background:var(--warn-bg);color:var(--warn)}
+.stat b{display:block;font-size:30px;letter-spacing:-.02em}
+.finding{padding:14px 0;border-bottom:1px solid var(--border)} .finding:last-child{border-bottom:0}
+.finding h3{margin:0 0 4px;font-size:16px}
+.bar{height:8px;border-radius:4px;background:var(--model)}
+.bar.base{background:var(--ink-3)}
+.scroll{overflow-x:auto}
+h2{font-size:20px;margin:0 0 6px} h3{font-size:16px}
+footer{margin-top:36px;color:var(--ink-3);font-size:13px}
+a{color:var(--accent)}
+.compare td:first-child{color:var(--ink-2)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--ink-2);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><span class="pill">Real data: 31 nights, sleep-lab scored</span><span class="pill">Leave-one-person-out</span><span class="pill">Not a medical device</span></div>
+  <h1 style="margin-top:10px">nightloop</h1>
+  <p>From wrist signals to a coach-ready night. A sleep model built on Apple Watch heart rate and motion, checked against a full sleep-lab study for every night, then turned into the two screens a device-plus-coaching program runs on: the member's morning report and the coach's triage queue.</p>
+</header>
+<nav role="tablist">
+  <button role="tab" data-tab="member" aria-selected="true">Member report</button>
+  <button role="tab" data-tab="coach" aria-selected="false">Coach console</button>
+  <button role="tab" data-tab="model" aria-selected="false">Model card</button>
+</nav>
+
+<section id="tab-member">
+  <div class="toolbar">
+    <button class="btn" id="prev" aria-label="Previous member">&larr;</button>
+    <select id="who" aria-label="Choose a member"></select>
+    <button class="btn" id="next" aria-label="Next member">&rarr;</button>
+    <label class="tog"><input type="checkbox" id="cmp"> Compare with the sleep lab</label>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="tiny">Last night</div>
+      <div id="headline"></div>
+      <div class="chips" id="chips"></div>
+      <div class="note" id="note"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 6px">How close was the watch?</h3>
+      <p class="small muted" style="margin:0 0 10px">Members never see this. It's here so you can judge the report against the sleep lab's scoring of the same night.</p>
+      <table class="compare"><tbody id="cmpTable"></tbody></table>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin:0">Your night, stage by stage</h3>
+    <div class="legend"><span><i style="background:var(--model)"></i>Watch model</span><span id="labLegend" style="display:none"><i style="background:var(--lab)"></i>Sleep lab (gold standard)</span></div>
+    <div class="hyp-wrap" id="hypWrap"><svg id="hyp" width="100%" role="img" aria-label="Hypnogram"></svg><div class="tip" id="tip"></div></div>
+    <p class="tiny">REM vs deep and light sleep is the least reliable part of any wrist estimate. Here it matched the lab on <span id="remRecall"></span> of REM epochs, so the report talks about sleep and wake, not stage minutes.</p>
+  </div>
+</section>
+
+<section id="tab-coach" hidden>
+  <div class="grid g4" id="stats"></div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin:0 0 4px">Today's triage queue</h3>
+    <p class="small muted" style="margin:0 0 12px">Sorted by priority. Rules are deliberately simple and readable, so a coach can see why each member is here. Click a row to open that member's report.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>P</th><th>Member</th><th class="num">Sleep</th><th class="num">Onset</th><th>Night</th><th class="num">HR dip</th><th>Flags</th><th>Next action</th></tr></thead>
+      <tbody id="queue"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="tab-model" hidden>
+  <div class="grid g4" id="mstats"></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h2>The accuracy trap</h2>
+      <p class="small muted">Wake is only <span id="wakeShare"></span> of the night, so a model that always says "asleep" already scores high on accuracy. Look at the wake column instead.</p>
+      <div class="scroll"><table><thead><tr><th>Model</th><th class="num">Accuracy</th><th class="num">Wake caught</th><th class="num">Kappa</th></tr></thead><tbody id="score"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>What the evaluation found</h2>
+      <div id="findings"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Can the watch tell when it's wrong?</h2>
+    <p class="small muted">Six trust signals were listed before looking at the results, and all six are reported. Target: absolute error in total sleep vs the lab. With 31 nights, treat this as a hypothesis to test at scale.</p>
+    <div class="scroll"><table><thead><tr><th>Signal (watch only)</th><th class="num">Spearman r</th><th class="num">Error, flagged 20%</th><th class="num">Error, the rest</th></tr></thead><tbody id="trust"></tbody></table></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Limits</h2>
+    <ul class="small" style="margin:0;padding-left:18px">
+      <li>31 adults, one lab night each. Lab nights are not home nights.</li>
+      <li>Consumer watch heart rate and motion only. No blood oxygen, breathing or HRV beat-to-beat data.</li>
+      <li>Report ranges use this same cross-validated error distribution, so they are honest for this group, not proof of calibration in a new population.</li>
+      <li>Not a medical device and not a diagnosis. Flags route to a human coach or clinician.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Data: Walch, O. (2019). Motion and heart rate from a wrist-worn wearable and labeled sleep from polysomnography (v1.0.0). PhysioNet. ODC-By 1.0. Member IDs are relabeled.
+  Code and method: <a href="https://github.com/aishwaryaharikumar/nightloop">github.com/aishwaryaharikumar/nightloop</a>. Built by Aishwarya Harikumar.
+</footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const M = DATA.members, MOD = DATA.model;
+const $ = s => document.querySelector(s);
+const hm = m => `${Math.floor(m/60)} h ${String(Math.round(m%60)).padStart(2,"0")} m`;
+const pct = v => `${Math.round(v*100)}%`;
+
+// tabs
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(t){
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  ["member","coach","model"].forEach(x => $("#tab-"+x).hidden = x !== t);
+}
+
+// member report
+const who = $("#who");
+M.forEach((m,i) => who.add(new Option(`${m.id}${m.flags.length ? "  ·  " + m.flags.join(", ") : ""}`, i)));
+who.onchange = () => renderMember(+who.value);
+$("#prev").onclick = () => { who.value = (+who.value + M.length - 1) % M.length; renderMember(+who.value); };
+$("#next").onclick = () => { who.value = (+who.value + 1) % M.length; renderMember(+who.value); };
+$("#cmp").onchange = () => renderMember(+who.value);
+$("#remRecall").textContent = pct(MOD.shown_rem_recall);
+
+function renderMember(i){
+  const m = M[i], gap = m.coverage < 0.5;
+  $("#headline").innerHTML = gap
+    ? `<div class="big">No score</div><div class="range">The watch recorded motion for only ${pct(m.coverage)} of the night.</div>`
+    : `<div class="big">${hm(m.tst)}</div><div class="range">asleep, likely between ${hm(m.tst_lo)} and ${hm(m.tst_hi)}</div>`;
+  $("#chips").innerHTML = gap ? "" : [
+    ["Fell asleep", m.onset], ["Night was", m.rest],
+    ["Heart rate settled", m.hr_dip == null ? "n/a" : `${Math.round(m.hr_dip)}% lower`]
+  ].map(([a,b]) => `<div class="chip">${a}<b>${b}</b></div>`).join("");
+  $("#note").textContent = m.note;
+  const r = (a,b,c) => `<tr><td>${a}</td><td class="num">${b}</td><td class="num">${c}</td></tr>`;
+  $("#cmpTable").innerHTML = `<tr><th></th><th class="num">Watch</th><th class="num">Sleep lab</th></tr>` +
+    r("Total sleep", gap ? "hidden" : hm(m.tst), hm(m.lab.tst)) +
+    r("Time to fall asleep", gap ? "hidden" : `${m.onset} (${m.sol} min)`, `${m.lab.sol} min`) +
+    r("Awake after falling asleep", gap ? "hidden" : m.rest, `${m.lab.waso} min`) +
+    r("Sleep/wake agreement (kappa)", m.kappa == null ? "n/a" : m.kappa.toFixed(2), "1.00");
+  $("#labLegend").style.display = $("#cmp").checked ? "" : "none";
+  drawHyp(m, $("#cmp").checked);
+}
+
+function drawHyp(m, cmp){
+  const svg = $("#hyp"), W = Math.max(320, $("#hypWrap").clientWidth), rowH = 74, gap = 26, pad = {l:54, r:12, t:20, b:26};
+  const rows = cmp ? [["mdl","var(--model)","Watch"],["psg","var(--lab)","Lab"]] : [["mdl","var(--model)","Watch"]];
+  const H = pad.t + rows.length * (rowH + gap) - gap + pad.b, n = m.psg.length, iw = W - pad.l - pad.r;
+  const x = e => pad.l + e / n * iw;
+  let s = "";
+  rows.forEach(([key,col,lab], ri) => {
+    const y0 = pad.t + ri * (rowH + gap), y = v => y0 + (2 - v) / 2 * (rowH - 12) + 6;
+    ["Wake","REM","NREM"].forEach((t,k) => {
+      const yy = y(2-k);
+      s += `<line x1="${pad.l}" x2="${W-pad.r}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/>`;
+      s += `<text x="${pad.l-8}" y="${yy+4}" text-anchor="end">${t}</text>`;
+    });
+    let d = "", str = m[key];
+    for (let e = 0; e < n; e++){ const v = +str[e]; d += (e ? `H${x(e).toFixed(1)}V${y(v).toFixed(1)}` : `M${x(0)},${y(v)}`); }
+    d += `H${x(n).toFixed(1)}`;
+    if (key === "mdl" && m.coverage < 0.5) s += `<text x="${pad.l+90}" y="${y0-6}" style="fill:var(--crit)">Motion data missing for most of this night: shown for review only</text>`;
+    s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+    s += `<text x="${pad.l}" y="${y0-6}" style="font-weight:600;fill:${col}">${lab === "Lab" ? "Sleep lab" : "Watch model"}</text>`;
+  });
+  const hrs = Math.floor(n/120);
+  for (let h = 0; h <= hrs; h++) s += `<text x="${x(h*120)}" y="${H-6}" text-anchor="middle">${h}h</text>`;
+  s += `<line id="cross" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--ink-3)" stroke-dasharray="3 3" style="display:none"/>`;
+  s += `<rect x="${pad.l}" y="0" width="${iw}" height="${H}" fill="transparent" id="hit"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.innerHTML = s;
+  const tip = $("#tip"), cross = svg.querySelector("#cross"), names = ["NREM","REM","Wake"];
+  svg.querySelector("#hit").onpointermove = ev => {
+    const b = svg.getBoundingClientRect(), px = (ev.clientX - b.left) * W / b.width;
+    const e = Math.min(n-1, Math.max(0, Math.floor((px - pad.l) / iw * n)));
+    cross.setAttribute("x1", x(e)); cross.setAttribute("x2", x(e)); cross.style.display = "";
+    const hr = m.hr[Math.floor(e/4)];
+    tip.innerHTML = `<b>${hm(e/2)}</b> after lights out<br>Watch: ${names[+m.mdl[e]]}` +
+      (cmp ? `<br>Lab: ${names[+m.psg[e]]}` : "") + (hr ? `<br>Heart rate: ${hr} bpm` : "");
+    tip.style.display = "block";
+    const left = (x(e) / W) * b.width;
+    tip.style.left = Math.min(b.width - tip.offsetWidth, Math.max(0, left + 12)) + "px"; tip.style.top = "8px";
+  };
+  svg.querySelector("#hit").onpointerleave = () => { tip.style.display = "none"; cross.style.display = "none"; };
+}
+window.addEventListener("resize", () => renderMember(+who.value));
+
+// coach console
+const q = [...M].sort((a,b) => a.priority - b.priority || a.tst - b.tst);
+const cnt = k => M.filter(k).length;
+$("#stats").innerHTML = [
+  ["Members last night", M.length], ["Data or device check", cnt(m => m.priority === 1)],
+  ["Coach outreach or tip", cnt(m => m.priority === 2 || m.priority === 3)], ["On track", cnt(m => m.priority >= 4)]
+].map(([a,b]) => `<div class="card stat"><span class="tiny">${a}</span><b>${b}</b></div>`).join("");
+$("#queue").innerHTML = q.map(m => `<tr class="click" data-i="${M.indexOf(m)}">
+  <td><span class="p p${m.priority}">${m.priority}</span></td><td><b>${m.id}</b></td>
+  <td class="num">${m.coverage < .5 ? "hidden" : hm(m.tst)}</td><td class="num">${m.coverage < .5 ? "" : m.sol + " min"}</td>
+  <td>${m.coverage < .5 ? "" : m.rest}</td><td class="num">${m.hr_dip == null ? "" : Math.round(m.hr_dip) + "%"}</td>
+  <td>${m.flags.map(f => `<span class="flag ${(f === "Data gap" || f.startsWith("Partial")) ? "crit" : ""}">${f}</span>`).join("")}</td><td>${m.action}</td></tr>`).join("");
+document.querySelectorAll("#queue tr").forEach(tr => tr.onclick = () => { who.value = tr.dataset.i; renderMember(+tr.dataset.i); showTab("member"); window.scrollTo(0,0); });
+
+// model card
+const best = MOD.scoreboard[MOD.scoreboard.length - 1];
+$("#mstats").innerHTML = [
+  ["Sleep/wake kappa", best.kappa.toFixed(2)], ["Wake caught", pct(best.wake_recall)],
+  ["Average total-sleep error", `${Math.round(MOD.night.tst.mae)} min`], ["Nights evaluated", MOD.dataset.subjects]
+].map(([a,b]) => `<div class="card stat"><span class="tiny">${a}</span><b>${b}</b></div>`).join("");
+$("#wakeShare").textContent = pct(MOD.dataset.wake_share);
+$("#score").innerHTML = MOD.scoreboard.map(r => `<tr><td>${r.name.replace(" | ", ", ")}</td>
+  <td class="num">${pct(r.accuracy)}</td><td class="num">${pct(r.wake_recall)}</td><td class="num">${r.kappa.toFixed(2)}</td></tr>`).join("");
+const F = MOD.failure, N = MOD.night;
+$("#findings").innerHTML = [
+  ["Heart rate and time of night help, a little", `Wake caught rose from ${pct(MOD.scoreboard[2].wake_recall)} (motion only) to ${pct(best.wake_recall)}; kappa from ${MOD.scoreboard[2].kappa.toFixed(2)} to ${best.kappa.toFixed(2)}.`],
+  ["Total sleep is usable, minutes awake are not", `Total sleep tracks the lab (Spearman r ${N.tst.spearman_r}, average error ${Math.round(N.tst.mae)} min). Minutes awake after sleep onset barely rank people at all (r ${N.waso.spearman_r}), so the report shows a band ("settled", "restless"), not a number.`],
+  ["The watch flatters bad nights", `The worse the lab-measured night, the more the watch overstates sleep (r ${F.spearman_psg_se_vs_tst_error}). Poorer sleepers were overstated by ${F.tst_bias_poor_sleepers_min} min on average; better sleepers understated by ${Math.abs(F.tst_bias_good_sleepers_min)}. These are the members coaching is for.`],
+  ["Quiet wake is the blind spot", `${pct(F.missed_wake_that_was_still)} of missed wake was lying still, versus ${pct(F.caught_wake_that_was_still)} of the wake the model caught. Lying awake without moving looks like sleep to a wrist.`],
+  ["Data gaps are real", `One watch lost about 7 hours of motion data. The report hides the score for that night and the queue routes it to a device check instead of a coach.`]
+].map(([h,p]) => `<div class="finding"><h3>${h}</h3><div class="small muted">${p}</div></div>`).join("");
+const tn = {mean_uncertainty:"Model uncertainty (average)", share_borderline_epochs:"Share of borderline epochs", expected_minus_predicted_wake:"Expected minus predicted wake",
+  model_sleep_efficiency_low:"Low predicted sleep efficiency", model_waso:"High predicted minutes awake", motion_coverage_low:"Missing motion data"};
+$("#trust").innerHTML = MOD.trust.map(t => `<tr><td>${tn[t.signal] || t.signal}</td><td class="num">${t.spearman_with_abs_tst_error.toFixed(2)}</td>
+  <td class="num">${t.mae_flagged_top20pct} min</td><td class="num">${t.mae_unflagged} min</td></tr>`).join("");
+
+const ks = M.map((m,i) => [m.kappa ?? 0, i]).sort((a,b) => a[0]-b[0]);
+const start = ks[Math.floor(ks.length/2)][1];
+who.value = start; renderMember(start);
+</script>
+</body>
+</html>

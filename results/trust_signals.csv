@@ -1,0 +1,7 @@
+signal,spearman_with_abs_tst_error,mae_flagged_top20pct,mae_unflagged
+motion_coverage_low,0.205,31.1,17.0
+model_waso,0.123,16.7,21.2
+expected_minus_predicted_wake,0.071,30.5,17.2
+mean_uncertainty,-0.069,21.3,19.9
+share_borderline_epochs,-0.189,23.1,19.3
+model_sleep_efficiency_low,-0.276,16.0,21.4

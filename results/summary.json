@@ -1,0 +1,151 @@
+{
+  "dataset": {
+    "subjects": 31,
+    "epochs": 26773,
+    "hours": 223.1,
+    "wake_share": 0.091
+  },
+  "sleep_wake": {
+    "Always say 'asleep' (baseline)": {
+      "accuracy": 0.909,
+      "kappa": 0.0,
+      "wake_recall": 0.0,
+      "sleep_recall": 1.0,
+      "auc": NaN
+    },
+    "Motion only | logistic": {
+      "accuracy": 0.917,
+      "kappa": 0.476,
+      "wake_recall": 0.501,
+      "sleep_recall": 0.958,
+      "auc": 0.829
+    },
+    "Motion only | boosted trees": {
+      "accuracy": 0.922,
+      "kappa": 0.481,
+      "wake_recall": 0.474,
+      "sleep_recall": 0.966,
+      "auc": 0.885
+    },
+    "Motion + heart rate | logistic": {
+      "accuracy": 0.921,
+      "kappa": 0.506,
+      "wake_recall": 0.53,
+      "sleep_recall": 0.96,
+      "auc": 0.837
+    },
+    "Motion + heart rate | boosted trees": {
+      "accuracy": 0.922,
+      "kappa": 0.5,
+      "wake_recall": 0.508,
+      "sleep_recall": 0.963,
+      "auc": 0.887
+    },
+    "Motion + heart rate + time of night | logistic": {
+      "accuracy": 0.925,
+      "kappa": 0.519,
+      "wake_recall": 0.526,
+      "sleep_recall": 0.965,
+      "auc": 0.835
+    },
+    "Motion + heart rate + time of night | boosted trees": {
+      "accuracy": 0.927,
+      "kappa": 0.537,
+      "wake_recall": 0.547,
+      "sleep_recall": 0.965,
+      "auc": 0.917
+    }
+  },
+  "best_model": "Motion + heart rate + time of night | boosted trees",
+  "night_agreement": {
+    "tst": {
+      "bias": 4.03,
+      "mae": 20.19,
+      "loa_low": -46.85,
+      "loa_high": 54.91,
+      "spearman_r": 0.64
+    },
+    "se": {
+      "bias": 0.86,
+      "mae": 4.56,
+      "loa_low": -10.21,
+      "loa_high": 11.92,
+      "spearman_r": 0.17
+    },
+    "sol": {
+      "bias": -1.15,
+      "mae": 6.79,
+      "loa_low": -22.1,
+      "loa_high": 19.81,
+      "spearman_r": 0.29
+    },
+    "waso": {
+      "bias": 2.1,
+      "mae": 16.16,
+      "loa_low": -36.06,
+      "loa_high": 40.26,
+      "spearman_r": 0.09
+    }
+  },
+  "per_night_kappa": {
+    "median": 0.58,
+    "worst": 0.179,
+    "best": 0.832
+  },
+  "failure": {
+    "missed_wake_that_was_still": 0.243,
+    "caught_wake_that_was_still": 0.038,
+    "spearman_psg_se_vs_tst_error": -0.68,
+    "tst_bias_poor_sleepers_min": 17.7,
+    "tst_bias_good_sleepers_min": -8.8,
+    "data_dropout_subjects": [
+      "7749105"
+    ]
+  },
+  "confidence_gate": {
+    "spearman_uncertainty_vs_abs_tst_error": -0.069,
+    "gate_quantile": 0.8,
+    "mae_tst_shown_min": 19.9,
+    "mae_tst_held_min": 21.3,
+    "mae_tst_all_min": 20.2
+  },
+  "three_class": {
+    "kappa": 0.42,
+    "accuracy": 0.711,
+    "wake_recall": 0.694,
+    "nrem_recall": 0.764,
+    "rem_recall": 0.553
+  },
+  "three_class_baseline_always_nrem": {
+    "kappa": 0.0,
+    "accuracy": 0.6895006162925336
+  },
+  "three_class_confusion": {
+    "labels": [
+      "wake",
+      "nrem",
+      "rem"
+    ],
+    "matrix": [
+      [
+        1685,
+        535,
+        209
+      ],
+      [
+        1173,
+        14106,
+        3181
+      ],
+      [
+        301,
+        2328,
+        3255
+      ]
+    ]
+  },
+  "shown_staging": {
+    "kappa": 0.404,
+    "rem_recall": 0.549
+  }
+}
